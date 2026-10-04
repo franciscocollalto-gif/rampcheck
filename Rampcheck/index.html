@@ -243,6 +243,21 @@
   .cellRetirar { font-size: 10px; font-weight: 900; color: #9a3412; background: #ffedd5; padding: 2px 7px; border-radius: 6px; }
   .standCell.cRetirar { border-color: #fb923c; }
   .retirarBanner { background: #fff7ed; color: #9a3412; font-weight: 800; font-size: 14px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #fed7aa; }
+  .mergeBtn { background: #fff; color: #0d9488; border: 1.5px solid #99f6e4; font-weight: 700; }
+  .mergeBar { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; background: #f0fdfa; color: #0f766e; font-weight: 800; font-size: 14px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #99f6e4; }
+  .mergeUndo { margin-left: auto; background: #0d9488; color: #fff; border: none; padding: 6px 12px; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .mergeCard { display: flex; gap: 8px; align-items: stretch; padding: 10px 16px 0; }
+  .mergeCardBtn { flex: 1; text-align: left; background: #f0fdfa; border: 1.5px solid #5eead4; color: #0f766e; font-weight: 800; font-size: 15px; padding: 12px 14px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+  .mergeCardSub { font-size: 11px; font-weight: 700; color: #0d9488; opacity: .8; }
+  .mergeCardUndo { background: #fff; border: 1.5px solid #cbd5e1; color: #475569; font-weight: 800; padding: 0 12px; border-radius: 12px; cursor: pointer; }
+  .mergeIntro { margin: 14px 16px 4px; font-size: 14px; color: #475569; }
+  .mergePickList { display: flex; flex-direction: column; gap: 8px; padding: 6px 16px 0; }
+  .mergePickRow { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 2px solid #e2e8f0; background: #fff; cursor: pointer; }
+  .mergePickRow.on { border-color: #0d9488; background: #f0fdfa; }
+  .mergeChk { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #0d9488; font-size: 15px; }
+  .mergePickRow.on .mergeChk { border-color: #0d9488; background: #ccfbf1; }
+  .mergePickLbl { flex: 1; font-size: 16px; font-weight: 800; color: #1e293b; }
+  .mergePickMeta { font-size: 12px; color: #64748b; }
   @keyframes pulseSoft { 0%,100%{opacity:1} 50%{opacity:.55} }
   .standCd { margin: 8px 16px 0; font-size: 15px; font-weight: 800; color: #475569; background: #f1f5f9; padding: 8px 14px; border-radius: 12px; }
   .standCd.soon { color: #b45309; background: #fef3c7; }
@@ -533,6 +548,7 @@ const LS_DNATA = "rampcheck_dnata_v1";
 const LS_STATUS = "rampcheck_fstatus_v1";
 const LS_EXTRA = "rampcheck_extra_v1";
 const LS_CLOSED = "rampcheck_closed_v1";
+const LS_MERGE = "rampcheck_merge_v1";
 
 const T = {
   es: {
@@ -556,6 +572,9 @@ const T = {
     addedStands:"Platz nuevo agregado:",
     closePlaza:"Cerrar platz", reopenPlaza:"Reabrir platz", plazaClosed:"Platz cerrado — limpiá todo", closedShort:"CERRADO",
     closePlazaAsk:"¿Cerrar este platz? Se limpia todo y queda sin material (ya vino el último vuelo).",
+    mergeBtn:"Fusionar zonas", mergeTitle:"Fusionar zonas", mergeIntro:"Elegí 2 o más zonas para trabajarlas juntas (ordenadas por horario de llegada).",
+    mergeConfirm:"Fusionar", mergeNeed2:"Elegí al menos 2 zonas", mergeCleared:"Zonas separadas de nuevo",
+    mergedTitle:"zonas fusionadas", mergedActive:"Zonas fusionadas", mergeUndo:"Volver a normal",
     photoCancel:"Cancelar", photoEmpty:"No pude leer llegadas en la foto.",
     photoRetirar:"retirar contenedores vacíos", photoSalida:"sale · puede dejar material",
     emptiesShort:"vacíos", retirarBannerTitle:"Retirar vacíos",
@@ -567,8 +586,8 @@ const T = {
     bigPlane:"Avión GRANDE — larga distancia", smallPlane:"Avión chico",
     flPlace:"Vuelo", acPlace:"Avión", etaPlace:"Hora", depHave:"hay en depósito", bringFrom:"Traé", ofWord:"de",
     agendaBtn:"🕐 Agenda (por hora)", agendaTitle:"Agenda", agendaEmpty:"Sacá una foto para armar la agenda por hora.",
-    frachTitle:"Frach — programar", frachAsk:"Platz y hora del frach (ej: E53 14:30)", frachAdd:"+ Programar frach",
-    frachSoon:"Frach en", frachClean:"limpiar la pista", lowUse:"Poco uso",
+    frachTitle:"ExWerf — programar", frachAsk:"Platz y hora del ExWerf (ej: E53 14:30)", frachAdd:"+ Programar ExWerf",
+    frachSoon:"ExWerf en", frachClean:"limpiar la pista", lowUse:"Poco uso",
     planBtn:"Plan · qué llevar y a dónde", planTitle:"Plan de traslados",
     planEmpty:"Nada que mover: todo está nivelado o sin datos.",
     needOutside:"Falta traer de afuera", freeSurplus:"Sobra libre (se puede sacar)",
@@ -614,6 +633,9 @@ const T = {
     addedStands:"Neuer Platz hinzugefügt:",
     closePlaza:"Platz schließen", reopenPlaza:"Platz öffnen", plazaClosed:"Platz geschlossen — alles räumen", closedShort:"ZU",
     closePlazaAsk:"Diesen Platz schließen? Alles wird geräumt und bleibt ohne Material (letzter Flug ist da).",
+    mergeBtn:"Zonen zusammenlegen", mergeTitle:"Zonen zusammenlegen", mergeIntro:"Wähle 2 oder mehr Zonen, um sie zusammen zu bearbeiten (nach Ankunftszeit sortiert).",
+    mergeConfirm:"Zusammenlegen", mergeNeed2:"Mindestens 2 Zonen wählen", mergeCleared:"Zonen wieder getrennt",
+    mergedTitle:"zusammengelegte Zonen", mergedActive:"Zonen zusammengelegt", mergeUndo:"Zurück zu normal",
     photoCancel:"Abbrechen", photoEmpty:"Keine Ankünfte im Foto erkannt.",
     photoRetirar:"leere Container wegnehmen", photoSalida:"Abflug · lässt evtl. Material",
     emptiesShort:"leer", retirarBannerTitle:"Leere wegnehmen",
@@ -625,8 +647,8 @@ const T = {
     bigPlane:"GROSSES Flugzeug — Langstrecke", smallPlane:"Kleines Flugzeug",
     flPlace:"Flug", acPlace:"Typ", etaPlace:"Zeit", depHave:"im Ablageplatz", bringFrom:"Hol", ofWord:"von",
     agendaBtn:"🕐 Agenda (nach Uhrzeit)", agendaTitle:"Agenda", agendaEmpty:"Mach ein Foto für die Agenda nach Uhrzeit.",
-    frachTitle:"Frach — planen", frachAsk:"Platz und Zeit (z.B. E53 14:30)", frachAdd:"+ Frach planen",
-    frachSoon:"Frach in", frachClean:"Vorfeld räumen", lowUse:"Wenig genutzt",
+    frachTitle:"ExWerf — planen", frachAsk:"Platz und Zeit (z.B. E53 14:30)", frachAdd:"+ ExWerf planen",
+    frachSoon:"ExWerf in", frachClean:"Vorfeld räumen", lowUse:"Wenig genutzt",
     planBtn:"Plan · was wohin bringen", planTitle:"Verteilplan",
     planEmpty:"Nichts zu bewegen: alles ausgeglichen oder keine Daten.",
     needOutside:"Von aussen holen", freeSurplus:"Frei übrig (kann weg)",
@@ -664,7 +686,7 @@ function fromToTxt(from,to){ return state.lang==="es" ? "de "+from+" a "+to : "v
 /* ============================================================
    Estado + persistencia
    ============================================================ */
-let state = { data:{}, lang:"es", view:{name:"home"}, mapCat:"todo", day:"", frachs:[], agenda:[], dnataFlights:[], fstatus:{}, closed:{} };
+let state = { data:{}, lang:"es", view:{name:"home"}, mapCat:"todo", day:"", frachs:[], agenda:[], dnataFlights:[], fstatus:{}, closed:{}, merge:[], mergeSel:[] };
 
 function load(){
   try { const d = localStorage.getItem(LS_DATA); if (d) state.data = JSON.parse(d); } catch(e){}
@@ -679,6 +701,8 @@ function load(){
   if (!state.extraStands) state.extraStands = [];
   try { const cl = localStorage.getItem(LS_CLOSED); if (cl) state.closed = JSON.parse(cl); } catch(e){}
   if (!state.closed) state.closed = {};
+  try { const mg = localStorage.getItem(LS_MERGE); if (mg) state.merge = JSON.parse(mg); } catch(e){}
+  if (!Array.isArray(state.merge)) state.merge = [];
   applyExtraStands();
   if (!state.day){ state.day = todayStr(); saveDay(); }
 }
@@ -693,6 +717,16 @@ function saveDnata(){ try { localStorage.setItem(LS_DNATA, JSON.stringify(state.
 function saveStatus(){ try { localStorage.setItem(LS_STATUS, JSON.stringify(state.fstatus||{})); } catch(e){} }
 function saveExtra(){ try { localStorage.setItem(LS_EXTRA, JSON.stringify(state.extraStands||[])); } catch(e){} }
 function saveClosed(){ try { localStorage.setItem(LS_CLOSED, JSON.stringify(state.closed||{})); } catch(e){} }
+function saveMerge(){ try { localStorage.setItem(LS_MERGE, JSON.stringify(state.merge||[])); } catch(e){} }
+function isMerged(){ return (state.merge||[]).length>=2; }
+// Zona sintética con la unión de los platz de las zonas fusionadas
+function mergedArea(){
+  const ids = (state.merge||[]).filter(x => AREA_BY_ID[x] && x!=="OTROS");
+  const stands = [];
+  ids.forEach(aid => AREA_BY_ID[aid].stands.forEach(s => { if (stands.indexOf(s)<0) stands.push(s); }));
+  const label = ids.map(aid => AREA_BY_ID[aid].label).join(" + ");
+  return { id:"MERGED", parent:"Fusión", label: label||"Fusión", color:"#0d9488", stands:stands, merged:true };
+}
 function isClosed(id){ return !!(state.closed||{})[id]; }
 function setClosed(id, val){ if(!state.closed) state.closed={}; if(val) state.closed[id]=1; else delete state.closed[id]; saveClosed(); }
 
@@ -778,7 +812,7 @@ function frachForStand(id){
 }
 // frachs próximos (dentro de 45 min o ya pasó hace poco), para banner
 function frachSoonList(){
-  return frachList().filter(f => { const m=minsUntil(f.time); return m!=null && m>=-15 && m<=45; });
+  return frachList().filter(f => { const m=minsUntil(f.time); return m!=null && m>=-15 && m<=60; });
 }
 function frachCountTxt(time){
   const m = minsUntil(time);
@@ -952,7 +986,14 @@ function screenHome(){
     '<button class="bigBtn photoBtn" data-action="photo"><span>'+t.photoBtn+'</span><span>→</span></button>'+
     '<button class="bigBtn photoDnataBtn" data-action="photo-dnata"><span>'+t.photoDnataBtn+'</span><span>→</span></button>'+
     '<button class="bigBtn photoChangesBtn" data-action="photo-changes"><span>'+t.photoChangesBtn+'</span><span>→</span></button>'+
-    '<button class="bigBtn agendaBtn" data-action="agenda"><span>'+t.agendaBtn+'</span><span>→</span></button></div>';
+    '<button class="bigBtn agendaBtn" data-action="agenda"><span>'+t.agendaBtn+'</span><span>→</span></button>'+
+    '<button class="bigBtn mergeBtn" data-action="merge-pick"><span>🔗 '+t.mergeBtn+'</span><span>→</span></button></div>';
+  // Zona fusionada activa → acceso directo arriba
+  if (isMerged()){
+    const ma = mergedArea();
+    html += '<div class="mergeCard"><button class="mergeCardBtn" data-action="open-area" data-area="MERGED">🔗 '+ma.label+'<span class="mergeCardSub">'+t.mergedActive+'</span></button>'+
+      '<button class="mergeCardUndo" data-action="merge-clear">✖ '+t.mergeUndo+'</button></div>';
+  }
   html += '<div class="groups">';
   // Sectores principales
   SECTORS.forEach(sec => {
@@ -1011,16 +1052,20 @@ function topbar(title, sub, color, backTo, backArea, backSec){
 
 function screenArea(){
   const t = T[state.lang];
-  const area = AREA_BY_ID[state.view.areaId];
-  const secBack = state.view.secId ? "sector" : "home";
-  let html = topbar(area.label, "", area.color, secBack, state.view.secId||"");
+  const isMrg = state.view.areaId==="MERGED";
+  const area = isMrg ? mergedArea() : AREA_BY_ID[state.view.areaId];
+  const secBack = isMrg ? "home" : (state.view.secId ? "sector" : "home");
+  let html = topbar(area.label, isMrg?t.mergedTitle:"", area.color, secBack, state.view.secId||"");
+  if (isMrg){
+    html += '<div class="mergeBar">🔗 '+t.mergedActive+' <button class="mergeUndo" data-action="merge-clear">✖ '+t.mergeUndo+'</button></div>';
+  }
 
   // Frach de esta zona (banner + programar)
   const zoneStands = area.stands;
   const zoneFrachs = frachList().filter(f => zoneStands.indexOf(f.stand)>=0);
   zoneFrachs.forEach(f => {
     const m = minsUntil(f.time); const urgent = (m!=null && m<=0);
-    if (m!=null && m<=45) html += '<div class="frachBanner'+(urgent?' frachNow':'')+'" style="margin:12px 16px 0">⏱ '+t.frachSoon+' '+f.stand+' ('+f.time+') — '+frachCountTxt(f.time)+' · '+t.frachClean+'</div>';
+    if (m!=null && m<=60) html += '<div class="frachBanner'+(urgent?' frachNow':'')+'" style="margin:12px 16px 0">⏱ '+t.frachSoon+' '+f.stand+' ('+f.time+') — '+frachCountTxt(f.time)+' · '+t.frachClean+'</div>';
   });
   // DNata inminente en esta zona (≤30 min) → aviso arriba
   zoneStands.forEach(id => {
@@ -1041,7 +1086,7 @@ function screenArea(){
     html += '<div class="frachRows">';
     zoneFrachs.forEach(f => {
       const m = minsUntil(f.time);
-      const cls = (m!=null && m<=0) ? "now" : (m!=null && m<=45 ? "soon" : "");
+      const cls = (m!=null && m<=0) ? "now" : (m!=null && m<=60 ? "soon" : "");
       html += '<div class="frachRow2 '+cls+'"><span class="frachWhere tnum">'+f.stand+' · '+f.time+'</span>'+
         '<span class="frachCd">'+frachCountTxt(f.time)+'</span>'+
         '<button class="frachDel" data-action="frach-del" data-s="'+f.stand+'" data-t="'+f.time+'">✕</button></div>';
@@ -1112,10 +1157,12 @@ function screenArea(){
     } else if (touched){
       chips = '<span class="cellDone">✓</span>';
     }
-    // frach programado en este platz
+    // ExWerf programado en este platz: se marca SOLO 1 hora antes (da tiempo a limpiar)
     let frachBadge = "";
     const fq = frachForStand(id);
-    if (fq.length){ const f0 = fq[0]; frachBadge = '<span class="cellFrach">⏱ '+frachCountTxt(f0.time)+'</span>'; }
+    const fqMin = fq.length ? minsUntil(fq[0].time) : null;
+    const fqSoon = (fqMin!=null && fqMin>=-15 && fqMin<=60);
+    if (fqSoon){ frachBadge = '<span class="cellFrach">⏱ ExWerf '+frachCountTxt(fq[0].time)+'</span>'; }
     // badge DNata entrante: SOLO aparece 30 min antes (antes no molesta)
     const dnN = dnataNext(id);
     const dnMin = dnN ? minsUntil(dnN.time) : null;
@@ -1125,7 +1172,7 @@ function screenArea(){
     // aviso: retirar contenedores vacíos
     const retN = Number(s.retirar)||0;
     const retBadge = retN>0 ? '<span class="cellRetirar">📤 '+retN+' '+t.emptiesShort+'</span>' : '';
-    html += '<button class="standCell '+stateCls+(fq.length?" cFrach":"")+(dnSoon?" cDnata2 cDnataSoon":"")+(s.changed?" cChange":"")+(s.movedAway?" cMoved":"")+(retN>0?" cRetirar":"")+'" data-action="open-stand" data-stand="'+id+'">'+
+    html += '<button class="standCell '+stateCls+(fqSoon?" cFrach":"")+(dnSoon?" cDnata2 cDnataSoon":"")+(s.changed?" cChange":"")+(s.movedAway?" cMoved":"")+(retN>0?" cRetirar":"")+'" data-action="open-stand" data-stand="'+id+'">'+
       flLine+etaBadge+'<span class="standName tnum">'+id+'</span>'+readyBadge+chBadge+dnBadge+retBadge+frachBadge+moreBadge+needLine+chips+'</button>';
   });
   html += '</div>';
@@ -1178,6 +1225,26 @@ function screenArea(){
   }
   html += '</div>';
 
+  return html;
+}
+
+function screenMergePick(){
+  const t = T[state.lang];
+  let html = topbar(t.mergeTitle, "", "#0d9488", "home");
+  html += '<div class="mergeIntro">'+t.mergeIntro+'</div>';
+  const sel = state.mergeSel || [];
+  html += '<div class="mergePickList">';
+  AREAS.filter(a => a.id!=="OTROS").forEach(a => {
+    const on = sel.indexOf(a.id)>=0;
+    html += '<button class="mergePickRow'+(on?' on':'')+'" data-action="merge-toggle" data-area="'+a.id+'">'+
+      '<span class="mergeChk">'+(on?'✓':'')+'</span>'+
+      '<span class="mergePickLbl">'+a.label+'</span>'+
+      '<span class="mergePickMeta">'+a.stands.length+' '+t.stands+'</span></button>';
+  });
+  html += '</div>';
+  html += '<div class="actions" style="padding:8px 16px 20px">'+
+    '<button class="bigBtn '+(sel.length>=2?'photoBtn':'')+'" data-action="merge-confirm"'+(sel.length>=2?'':' disabled style="opacity:.5"')+'><span>🔗 '+t.mergeConfirm+' ('+sel.length+')</span><span>→</span></button>'+
+    '</div>';
   return html;
 }
 
@@ -1241,9 +1308,10 @@ function screenStand(){
   const wNeed = wagenNeeded(s.weight, id);
   const loads = Math.ceil((Number(s.weight)||0)/KG);
 
-  // Barra superior con botón vaciar a la derecha
+  // Barra superior con botón vaciar a la derecha (volver a la fusión si vino de ahí)
+  const backArea = (state.view.from==="MERGED") ? "MERGED" : area.id;
   let html = '<div class="topbar" style="border-color:'+area.color+'">'+
-    '<button class="back" data-action="back" data-to="area" data-area="'+area.id+'"'+(state.view.secId?(' data-sec="'+state.view.secId+'"'):'')+'>←</button>'+
+    '<button class="back" data-action="back" data-to="area" data-area="'+backArea+'"'+(state.view.secId?(' data-sec="'+state.view.secId+'"'):'')+'>←</button>'+
     '<div style="flex:1"><div class="topTitle">'+id+'</div><div class="topSub">'+area.label+'</div></div>'+
     '<button class="clearStandTop" data-action="clear-stand" data-stand="'+id+'">🗑</button></div>';
 
@@ -2075,6 +2143,7 @@ function render(){
     case "photo": html = screenPhoto(); break;
     case "changes": html = screenChanges(); break;
     case "agenda": html = screenAgenda(); break;
+    case "mergepick": html = screenMergePick(); break;
   }
   frame.innerHTML = html;
   frame.scrollIntoView({block:"start"});
@@ -2169,13 +2238,38 @@ document.addEventListener("click", function(e){
   }
   if (action==="balance"){ state.view = {name:"balance"}; render(); return; }
   if (action==="open-area"){ state.view = {name:"area", areaId: el.dataset.area, secId: el.dataset.sec||""}; render(); return; }
+  if (action==="merge-pick"){ state.mergeSel = (state.merge||[]).slice(); state.view = {name:"mergepick"}; render(); return; }
+  if (action==="merge-toggle"){
+    const a = el.dataset.area;
+    if (!state.mergeSel) state.mergeSel = [];
+    const i = state.mergeSel.indexOf(a);
+    if (i>=0) state.mergeSel.splice(i,1); else state.mergeSel.push(a);
+    render(); return;
+  }
+  if (action==="merge-confirm"){
+    if ((state.mergeSel||[]).length<2){ toast(T[state.lang].mergeNeed2); return; }
+    state.merge = (state.mergeSel||[]).slice();
+    saveMerge();
+    state.view = {name:"area", areaId:"MERGED"};
+    render();
+    toast("🔗 "+mergedArea().label);
+    return;
+  }
+  if (action==="merge-clear"){
+    state.merge = []; state.mergeSel = [];
+    saveMerge();
+    state.view = {name:"home"};
+    render();
+    toast(T[state.lang].mergeCleared);
+    return;
+  }
   if (action==="open-sector"){
     const sec = SECTORS.find(s => s.id===el.dataset.sector);
     if (sec && sec.areas.length===1){ state.view = {name:"area", areaId: sec.areas[0], secId: sec.id}; }
     else state.view = {name:"sector", sectorId: el.dataset.sector};
     render(); return;
   }
-  if (action==="open-stand"){ state.view = {name:"stand", standId: el.dataset.stand, secId: state.view.secId||""}; render(); return; }
+  if (action==="open-stand"){ state.view = {name:"stand", standId: el.dataset.stand, secId: state.view.secId||"", from: (state.view.areaId==="MERGED"?"MERGED":"")}; render(); return; }
   if (action==="toggle-done"){
     const key = el.dataset.key;
     const now = !isDone(key);
@@ -2198,7 +2292,7 @@ document.addEventListener("click", function(e){
     state.data[id] = emptyStand();          // sin material
     state.frachs = (state.frachs||[]).filter(f => f.stand!==id);
     save(); saveFrach();
-    state.view = {name:"area", areaId: AREA_OF_STAND[id].id};
+    state.view = {name:"area", areaId: (state.view.from==="MERGED"?"MERGED":AREA_OF_STAND[id].id)};
     render();
     toast("🔒 "+id+" "+t.plazaClosed);
     return;
@@ -2232,7 +2326,7 @@ document.addEventListener("click", function(e){
     state.data[id] = emptyStand();
     state.frachs = (state.frachs||[]).filter(f => f.stand!==id);
     save(); saveFrach();
-    state.view = {name:"area", areaId: AREA_OF_STAND[id].id};
+    state.view = {name:"area", areaId: (state.view.from==="MERGED"?"MERGED":AREA_OF_STAND[id].id)};
     render();
     toast("✓ "+id+" "+t.clearedWord);
     return;
