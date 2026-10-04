@@ -240,6 +240,9 @@
   .cellEta.now { color: #fff; background: #dc2626; animation: pulseSoft 1.4s infinite; }
   .cellReady { font-size: 10px; font-weight: 900; color: #166534; background: #bbf7d0; padding: 2px 8px; border-radius: 6px; }
   .cellMore { font-size: 10px; font-weight: 800; color: #7c3aed; background: #f3e8ff; padding: 2px 7px; border-radius: 6px; }
+  .cellRetirar { font-size: 10px; font-weight: 900; color: #9a3412; background: #ffedd5; padding: 2px 7px; border-radius: 6px; }
+  .standCell.cRetirar { border-color: #fb923c; }
+  .retirarBanner { background: #fff7ed; color: #9a3412; font-weight: 800; font-size: 14px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #fed7aa; }
   @keyframes pulseSoft { 0%,100%{opacity:1} 50%{opacity:.55} }
   .standCd { margin: 8px 16px 0; font-size: 15px; font-weight: 800; color: #475569; background: #f1f5f9; padding: 8px 14px; border-radius: 12px; }
   .standCd.soon { color: #b45309; background: #fef3c7; }
@@ -247,6 +250,11 @@
   .prepRow { padding: 10px 16px 0; }
   .prepBtn { width: 100%; padding: 14px; border-radius: 14px; border: 2px solid #15803d; background: #fff; color: #15803d; font-size: 16px; font-weight: 800; cursor: pointer; }
   .prepBtn.on { background: #15803d; color: #fff; }
+  .closeBtn { width: 100%; padding: 13px; border-radius: 14px; border: 2px solid #64748b; background: #fff; color: #475569; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .closeBtn.on { background: #475569; color: #fff; border-color: #475569; }
+  .closedBar { margin: 8px 16px 0; background: #e2e8f0; color: #334155; font-weight: 800; font-size: 15px; padding: 10px 14px; border-radius: 12px; text-align: center; }
+  .standCell.cClosed2 { border-color: #cbd5e1; background: #f1f5f9; opacity: .85; }
+  .cellClosed { font-size: 11px; font-weight: 900; color: #475569; background: #cbd5e1; padding: 2px 8px; border-radius: 6px; }
   .dayList { display: flex; flex-direction: column; gap: 6px; }
   .dayRow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; }
   .dayRow.cur { border-color: #2563eb; background: #eff6ff; }
@@ -524,6 +532,7 @@ const LS_AGENDA = "rampcheck_agenda_v1";
 const LS_DNATA = "rampcheck_dnata_v1";
 const LS_STATUS = "rampcheck_fstatus_v1";
 const LS_EXTRA = "rampcheck_extra_v1";
+const LS_CLOSED = "rampcheck_closed_v1";
 
 const T = {
   es: {
@@ -545,8 +554,11 @@ const T = {
     todayHere:"Vuelos hoy en este platz", stCleaned:"Limpio", stDone:"Listo", stPending:"Pendiente",
     loadThis:"Cargar este", loadedWord:"cargado", cleanAndNextAsk:"¿Limpiar este y pasar al siguiente avión ({fl} {t})?",
     addedStands:"Platz nuevo agregado:",
+    closePlaza:"Cerrar platz", reopenPlaza:"Reabrir platz", plazaClosed:"Platz cerrado — limpiá todo", closedShort:"CERRADO",
+    closePlazaAsk:"¿Cerrar este platz? Se limpia todo y queda sin material (ya vino el último vuelo).",
     photoCancel:"Cancelar", photoEmpty:"No pude leer llegadas en la foto.",
     photoRetirar:"retirar contenedores vacíos", photoSalida:"sale · puede dejar material",
+    emptiesShort:"vacíos", retirarBannerTitle:"Retirar vacíos",
     photoNotReady:"La lectura por foto está lista pero falta conectar la clave (ver GUIA-FOTO).",
     depotsWord:"Depósitos (Abstellplatz)", depotWord:"Depósito · solo lo que hay", depOthers:"Otros (más lejos)",
     photoMore:"📷 Sacar otra foto", photoNow:"ya", photoDepTitle:"Salidas · la plaza se libera",
@@ -600,8 +612,11 @@ const T = {
     todayHere:"Flüge heute an diesem Platz", stCleaned:"Sauber", stDone:"Fertig", stPending:"Offen",
     loadThis:"Diesen laden", loadedWord:"geladen", cleanAndNextAsk:"Diesen reinigen und zum nächsten Flug wechseln ({fl} {t})?",
     addedStands:"Neuer Platz hinzugefügt:",
+    closePlaza:"Platz schließen", reopenPlaza:"Platz öffnen", plazaClosed:"Platz geschlossen — alles räumen", closedShort:"ZU",
+    closePlazaAsk:"Diesen Platz schließen? Alles wird geräumt und bleibt ohne Material (letzter Flug ist da).",
     photoCancel:"Abbrechen", photoEmpty:"Keine Ankünfte im Foto erkannt.",
     photoRetirar:"leere Container wegnehmen", photoSalida:"Abflug · lässt evtl. Material",
+    emptiesShort:"leer", retirarBannerTitle:"Leere wegnehmen",
     photoNotReady:"Die Foto-Lesung ist bereit, aber der Schlüssel fehlt (siehe GUIA-FOTO).",
     depotsWord:"Ablageplätze (Abstellplatz)", depotWord:"Ablage · nur Bestand", depOthers:"Andere (weiter weg)",
     photoMore:"📷 Weiteres Foto", photoNow:"jetzt", photoDepTitle:"Abflüge · Platz wird frei",
@@ -649,7 +664,7 @@ function fromToTxt(from,to){ return state.lang==="es" ? "de "+from+" a "+to : "v
 /* ============================================================
    Estado + persistencia
    ============================================================ */
-let state = { data:{}, lang:"es", view:{name:"home"}, mapCat:"todo", day:"", frachs:[], agenda:[], dnataFlights:[], fstatus:{} };
+let state = { data:{}, lang:"es", view:{name:"home"}, mapCat:"todo", day:"", frachs:[], agenda:[], dnataFlights:[], fstatus:{}, closed:{} };
 
 function load(){
   try { const d = localStorage.getItem(LS_DATA); if (d) state.data = JSON.parse(d); } catch(e){}
@@ -662,6 +677,8 @@ function load(){
   if (!state.fstatus) state.fstatus = {};
   try { const ex = localStorage.getItem(LS_EXTRA); if (ex) state.extraStands = JSON.parse(ex); } catch(e){}
   if (!state.extraStands) state.extraStands = [];
+  try { const cl = localStorage.getItem(LS_CLOSED); if (cl) state.closed = JSON.parse(cl); } catch(e){}
+  if (!state.closed) state.closed = {};
   applyExtraStands();
   if (!state.day){ state.day = todayStr(); saveDay(); }
 }
@@ -675,6 +692,9 @@ function saveAgenda(){ try { localStorage.setItem(LS_AGENDA, JSON.stringify(stat
 function saveDnata(){ try { localStorage.setItem(LS_DNATA, JSON.stringify(state.dnataFlights||[])); } catch(e){} }
 function saveStatus(){ try { localStorage.setItem(LS_STATUS, JSON.stringify(state.fstatus||{})); } catch(e){} }
 function saveExtra(){ try { localStorage.setItem(LS_EXTRA, JSON.stringify(state.extraStands||[])); } catch(e){} }
+function saveClosed(){ try { localStorage.setItem(LS_CLOSED, JSON.stringify(state.closed||{})); } catch(e){} }
+function isClosed(id){ return !!(state.closed||{})[id]; }
+function setClosed(id, val){ if(!state.closed) state.closed={}; if(val) state.closed[id]=1; else delete state.closed[id]; saveClosed(); }
 
 // ===== Estado por VUELO (resuelve: "¿ya lo preparé?" + platz que se repite) =====
 // hora de reloj en minutos (0..1439), para ordenar la cola del día de un platz
@@ -708,6 +728,36 @@ function standArrivalsToday(id){
 // llegadas que todavía NO limpiaste (pendientes o preparadas)
 function standPendingToday(id){
   return standArrivalsToday(id).filter(f => !isCleaned(fkeyOf(f)));
+}
+// Auto-avance por horario: cuando pasa la hora del vuelo activo, carga solo el siguiente del día.
+function syncActiveStands(){
+  let changed = false;
+  const stands = {};
+  (state.agenda||[]).forEach(f => { if (f.isDeparture||!f.stand) return; if (airlineFlags(f.flight).dnata) return; stands[f.stand]=1; });
+  Object.keys(stands).forEach(id => {
+    if (isClosed(id)) return;
+    const arr = standArrivalsToday(id).filter(f => !isCleaned(fkeyOf(f)));
+    if (!arr.length) return;
+    const s = state.data[id];
+    const curKey = s ? s.fkey : null;
+    const curMin = (s && s.eta) ? minsUntil(s.eta) : null;
+    // si no hay nada cargado, cargar el activo (el que todavía no pasó, o el primero)
+    if (!curKey){
+      const active = arr.find(f => { const mn=minsUntil(f.time); return (mn==null||mn>=0); }) || arr[0];
+      applyFlightToStand(id, active); changed = true; return;
+    }
+    // si el vuelo cargado YA PASÓ y hay uno posterior sin limpiar → avanzar
+    if (curMin!=null && curMin < 0){
+      const nextUp = arr.find(f => fkeyOf(f)!==curKey && (function(){ const mn=minsUntil(f.time); return (mn==null||mn>=0); })());
+      if (nextUp){
+        setFlag(curKey, "cleaned", true);   // el que pasó queda limpio (conserva "preparado")
+        applyFlightToStand(id, nextUp);
+        changed = true;
+      }
+    }
+  });
+  if (changed) save();
+  return changed;
 }
 // DNata del día: lista [{stand, flight, time, type}]
 function dnataForStand(id){
@@ -756,8 +806,9 @@ function clearNewDay(){
   state.dnataFlights = [];
   state.agenda = [];
   state.fstatus = {};
+  state.closed = {};
   state.day = todayStr();
-  save(); saveDay(); saveFrach(); saveDnata(); saveAgenda(); saveStatus();
+  save(); saveDay(); saveFrach(); saveDnata(); saveAgenda(); saveStatus(); saveClosed();
   state.view = {name:"home"};
   render();
 }
@@ -978,6 +1029,12 @@ function screenArea(){
     const urgent = m<=0;
     html += '<div class="dnataIncBar'+(urgent?" frachNow":"")+'" style="margin:12px 16px 0">🟧 '+t.dnataIncoming+' '+id+(dn.flight?(' · '+dn.flight):'')+' — '+frachCountTxt(dn.time)+'</div>';
   });
+  // Retirar contenedores vacíos en esta zona → aviso arriba
+  const retStands = zoneStands.filter(id => Number((state.data[id]||{}).retirar)>0 && !isClosed(id));
+  if (retStands.length){
+    const txt = retStands.map(id => id+' ('+Number(state.data[id].retirar)+')').join(' · ');
+    html += '<div class="retirarBanner" style="margin:12px 16px 0">📤 '+t.retirarBannerTitle+': '+txt+'</div>';
+  }
   html += '<div class="frachBox" style="margin:12px 16px 0"><div class="frachHead"><span class="frachTitle">'+t.frachTitle+'</span>'+
     '<button class="frachAdd" data-action="frach-add" data-area="'+area.id+'">'+t.frachAdd+'</button></div>';
   if (zoneFrachs.length){
@@ -1009,6 +1066,13 @@ function screenArea(){
 
   html += '<div class="standGrid">';
   orderedStands.forEach(id => {
+    // Platz cerrado: cuadro gris con candado, sin nada más
+    if (isClosed(id)){
+      html += '<button class="standCell cClosed2" data-action="open-stand" data-stand="'+id+'">'+
+        '<span class="cellClosed">🔒 '+t.closedShort+'</span>'+
+        '<span class="standName tnum">'+id+'</span></button>';
+      return;
+    }
     const s = state.data[id] || emptyStand();
     const items = standItems(s, id);
     const touched = isTouched(s);
@@ -1058,8 +1122,11 @@ function screenArea(){
     const dnSoon = (dnMin!=null && dnMin<=30);
     const dnBadge = dnSoon ? '<span class="cellDnata soon">🟧 DNata '+frachCountTxt(dnN.time)+'</span>' : '';
     const chBadge = s.changed ? '<span class="cellChange">⚠️ CAMBIO</span>' : (s.movedAway ? '<span class="cellMoved">↪ '+(s.movedTo||"")+'</span>' : '');
-    html += '<button class="standCell '+stateCls+(fq.length?" cFrach":"")+(dnSoon?" cDnata2 cDnataSoon":"")+(s.changed?" cChange":"")+(s.movedAway?" cMoved":"")+'" data-action="open-stand" data-stand="'+id+'">'+
-      flLine+etaBadge+'<span class="standName tnum">'+id+'</span>'+readyBadge+chBadge+dnBadge+frachBadge+moreBadge+needLine+chips+'</button>';
+    // aviso: retirar contenedores vacíos
+    const retN = Number(s.retirar)||0;
+    const retBadge = retN>0 ? '<span class="cellRetirar">📤 '+retN+' '+t.emptiesShort+'</span>' : '';
+    html += '<button class="standCell '+stateCls+(fq.length?" cFrach":"")+(dnSoon?" cDnata2 cDnataSoon":"")+(s.changed?" cChange":"")+(s.movedAway?" cMoved":"")+(retN>0?" cRetirar":"")+'" data-action="open-stand" data-stand="'+id+'">'+
+      flLine+etaBadge+'<span class="standName tnum">'+id+'</span>'+readyBadge+chBadge+dnBadge+retBadge+frachBadge+moreBadge+needLine+chips+'</button>';
   });
   html += '</div>';
 
@@ -1195,12 +1262,22 @@ function screenStand(){
     html += '<div class="standCd'+cdCls+'">⏱ '+t.arrivesIn+' '+frachCountTxt(s.eta)+'</div>';
   }
 
+  // Platz CERRADO (ya vino el último vuelo → limpiar todo y dejar sin material)
+  const closed = isClosed(id);
+  if (closed){
+    html += '<div class="closedBar">🔒 '+t.plazaClosed+'</div>';
+  }
   // Botón "ya lo preparé" (marca persistente por vuelo) + limpiar/siguiente
   const curKey = s.fkey || flightKey(s.flight, s.eta, id);
   const curDone = isDone(curKey);
   html += '<div class="prepRow">'+
     '<button class="prepBtn'+(curDone?' on':'')+'" data-action="toggle-done" data-stand="'+id+'" data-key="'+esc(curKey)+'">'+
       (curDone ? ('✓ '+t.preparedOn) : ('○ '+t.markPrepared))+'</button>'+
+    '</div>';
+  // Botón cerrar / reabrir platz
+  html += '<div class="prepRow">'+
+    '<button class="closeBtn'+(closed?' on':'')+'" data-action="'+(closed?'reopen-stand':'close-stand')+'" data-stand="'+id+'">'+
+      (closed ? ('🔓 '+t.reopenPlaza) : ('🔒 '+t.closePlaza))+'</button>'+
     '</div>';
 
   // Otros vuelos de HOY en este mismo platz (el platz se repite)
@@ -1740,17 +1817,9 @@ function applyPhotoFlights(flights){
       const s = getStand(f.stand); s.aviso = 1;
       return;
     }
-    // --- Vuelo DNata: NO se prepara. Se guarda en la lista del día y se avisa 30 min antes. ---
-    if (fl.dnata){
-      if (!state.dnataFlights) state.dnataFlights = [];
-      const entry = { stand:f.stand, flight:f.flight||"", time:f.time||"", type:f.type||"" };
-      const key = entry.stand+"|"+entry.flight+"|"+entry.time;
-      const idx = state.dnataFlights.findIndex(x => (x.stand+"|"+x.flight+"|"+x.time)===key);
-      if (idx>=0) state.dnataFlights[idx] = entry; else state.dnataFlights.push(entry);
-      saveDnata();
-      return;
-    }
-    // --- Vuelo Swissport (se prepara): gana el PRIMERO que llega si el platz se repite ---
+    // FOTO NORMAL = SIEMPRE míos (Swissport). Se prepara material sin importar el prefijo.
+    // (los DNata entran solo por la foto de DNata)
+    // Gana el PRIMERO que llega si el platz se repite
     const prevT = writtenEta[f.stand];
     if (prevT != null && clockMin(f.time) >= clockMin(prevT)) return; // ya cargamos uno más temprano
     writtenEta[f.stand] = f.time || "";
@@ -1778,6 +1847,7 @@ function applyPhotoFlights(flights){
     s.eta = f.time || "";
     s.fkey = flightKey(f.flight, f.time, f.stand);
     s.movedAway = 0; s.movedTo = "";
+    if (isClosed(f.stand)) setClosed(f.stand, false); // llega un vuelo nuevo → reabrir
   });
   save();
   if (changes>0) setTimeout(()=>toast("⚠️ "+changes+" "+T[state.lang].changesDetected), 400);
@@ -2077,7 +2147,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (action==="photo-more"){ const el3 = document.getElementById("photoInput"); if (el3) el3.click(); return; }
-  if (action==="photo-load"){ applyPhotoFlights(state.photoList||[]); state.agenda = (state.photoList||[]).slice(); saveAgenda(); state.photoList=null; state.view={name:"home"}; render(); toast("✓ Cargado"); return; }
+  if (action==="photo-load"){ applyPhotoFlights(state.photoList||[]); state.agenda = (state.photoList||[]).slice(); saveAgenda(); syncActiveStands(); state.photoList=null; state.view={name:"home"}; render(); toast("✓ Cargado"); return; }
   if (action==="agenda"){ state.view = {name:"agenda"}; render(); return; }
   if (action==="frach-add"){
     const v = window.prompt(T[state.lang].frachAsk, "");
@@ -2118,6 +2188,26 @@ document.addEventListener("click", function(e){
     const id = el.dataset.stand; const key = el.dataset.key;
     const f = standArrivalsToday(id).find(x => fkeyOf(x)===key);
     if (f){ applyFlightToStand(id, f); render(); toast("✓ "+(f.flight||id)+" "+T[state.lang].loadedWord); }
+    return;
+  }
+  if (action==="close-stand"){
+    const id = el.dataset.stand;
+    const t = T[state.lang];
+    if (!window.confirm(t.closePlazaAsk)) return;
+    setClosed(id, true);
+    state.data[id] = emptyStand();          // sin material
+    state.frachs = (state.frachs||[]).filter(f => f.stand!==id);
+    save(); saveFrach();
+    state.view = {name:"area", areaId: AREA_OF_STAND[id].id};
+    render();
+    toast("🔒 "+id+" "+t.plazaClosed);
+    return;
+  }
+  if (action==="reopen-stand"){
+    const id = el.dataset.stand;
+    setClosed(id, false);
+    render();
+    toast("🔓 "+id);
     return;
   }
   if (action==="clear-stand"){
@@ -2462,6 +2552,7 @@ function setupSwipeBack(){
 
 /* Arranque */
 load();
+syncActiveStands();
 mountVoiceUI();
 mountPhotoUI();
 setupSwipeBack();
@@ -2471,11 +2562,13 @@ render();
 setInterval(function(){
   const hasFrach = (state.frachs||[]).length>0;
   const hasDnata = (state.dnataFlights||[]).length>0;
-  if (!hasFrach && !hasDnata) return;
+  const hasAgenda = (state.agenda||[]).length>0;
+  if (!hasFrach && !hasDnata && !hasAgenda) return;
   const v = state.view.name;
   if (v!=="home" && v!=="agenda" && v!=="stand" && v!=="area") return;
   const ae = document.activeElement;
   if (ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) return;
+  syncActiveStands(); // ¿pasó la hora de algún vuelo? → cargar el siguiente
   render();
 }, 30000);
 </script>
