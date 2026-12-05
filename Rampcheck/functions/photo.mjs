@@ -75,7 +75,7 @@ export default async (req) => {
         "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 1500,
         system,
         messages: [{
@@ -88,6 +88,7 @@ export default async (req) => {
       })
     });
     const data = await r.json();
+    if (!r.ok) console.error("anthropic_error", r.status, JSON.stringify(data && data.error));
     const txt = (data && data.content && data.content[0] && data.content[0].text) || "{}";
     const mt = txt.match(/\{[\s\S]*\}/);
     return cors(new Response(mt ? mt[0] : '{"flights":[]}', { headers: { "content-type": "application/json" } }));
