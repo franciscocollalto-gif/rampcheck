@@ -76,7 +76,7 @@ export default async (req) => {
       },
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
-        max_tokens: 1500,
+        max_tokens: 8000,
         system,
         messages: [{
           role: "user",
@@ -89,8 +89,9 @@ export default async (req) => {
     });
     const data = await r.json();
     if (!r.ok) console.error("anthropic_error", r.status, JSON.stringify(data && data.error));
-    const txt = (data && data.content && data.content[0] && data.content[0].text) || "{}";
+    const txt = ((data && data.content) || []).filter(b => b && b.type === "text").map(b => b.text).join("\n") || "{}";
     const mt = txt.match(/\{[\s\S]*\}/);
+if (!mt) console.error("no_json", data && data.stop_reason, txt.slice(0, 300));
     return cors(new Response(mt ? mt[0] : '{"flights":[]}', { headers: { "content-type": "application/json" } }));
   } catch (e) {
     return cors(json({ error: "upstream" }, 502));
